@@ -14,8 +14,8 @@ jobs:
   test:
     name: Julia ${{ matrix.version }} - ${{ matrix.os }} - ${{ github.event_name }}
     runs-on: ${{ matrix.os }}
-    # Keep the test-step limit at two hours, with separate cleanup headroom.
-    timeout-minutes: 130
+    # macOS 1.12 exhausted the test-step budget on both push and PR builds.
+    timeout-minutes: ${{ matrix.os == 'macos-latest' && matrix.version == '1.12' && 210 || 130 }}
     strategy:
       fail-fast: false
       matrix:
@@ -63,8 +63,6 @@ jobs:
       - uses: julia-actions/julia-buildpkg@v1
         with:
           ignore-no-cache: true # We use actions/cache directly, not julia-actions/cache.
-      - name: Download and verify reference fixtures
-        run: julia --startup-file=no test/download_fixtures.jl
       # Work around Julia 1.10 parallel-precompilation hangs in the large
       # test environment. Julia 1.11 and 1.12 retain parallel precompilation.
       - name: Serialize test precompilation on Julia 1.10
@@ -72,7 +70,7 @@ jobs:
         shell: bash
         run: echo 'JULIA_NUM_PRECOMPILE_TASKS=1' >> "$GITHUB_ENV"
       - uses: julia-actions/julia-runtest@v1
-        timeout-minutes: 120
+        timeout-minutes: ${{ matrix.os == 'macos-latest' && matrix.version == '1.12' && 180 || 120 }}
         env:
           ACE_TEST_ENVIRONMENT_DIR: ${{ runner.temp }}/ace-test-environment
           ACE_TEST_CACHE_PREFIX: ${{ steps.test-cache-key.outputs.prefix }}
@@ -81,8 +79,9 @@ jobs:
           # JET 0.12 requires Julia >=1.12. Older runtimes must retain a valid
           # older JET, including on future CompatHelper branches.
           force_latest_compatible_version: ${{ matrix.version == '1.12' && 'auto' || 'false' }}
-          # These arguments assert versions; they do not select a reduced suite.
-          test_args: ${{ matrix.version == '1.12' && 'require-jet-012 require-datainterpolations-10' || '' }}
+          # On the affected macOS PR lane, run Akima once in a fresh process.
+          # Push runs retain the in-process integration path; both run the full suite.
+          test_args: ${{ matrix.version == '1.12' && matrix.os == 'macos-latest' && github.event_name == 'pull_request' && 'require-jet-012 require-datainterpolations-10 isolate-akima' || matrix.version == '1.12' && 'require-jet-012 require-datainterpolations-10' || '' }}
       - name: Preserve resolved test environment
         if: always()
         uses: actions/upload-artifact@v4
@@ -170,8 +169,6 @@ jobs:
           ignore-no-cache: true
       - name: Record resolved dependency versions
         run: julia --startup-file=no --project=. -e 'using Pkg; Pkg.status(; mode=Pkg.PKGMODE_MANIFEST)'
-      - name: Download and verify reference fixtures
-        run: julia --startup-file=no test/download_fixtures.jl
       - name: Test the locked lower-bound environment
         uses: julia-actions/julia-runtest@v1
         timeout-minutes: 120

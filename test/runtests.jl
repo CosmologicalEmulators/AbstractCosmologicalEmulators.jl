@@ -51,6 +51,8 @@ elseif "neutrino_hybrid" in ARGS
     include("test_neutrino_hybrid.jl")
 elseif "neutrino_lookup" in ARGS
     include("test_neutrino_lookup.jl")
+elseif "reactant_akima" in ARGS
+    include("test_reactant_akima_edges.jl")
 else
 # Include all test dependencies at the top level
 using JSON
@@ -85,8 +87,6 @@ end
 if "dependency_bumps" in ARGS
     include("test_type_stability.jl")
     include("test_cubic_spline.jl")
-elseif "reactant_akima" in ARGS
-    include("test_reactant_akima_edges.jl")
 elseif "background_struct" in ARGS
     const ext = Base.get_extension(AbstractCosmologicalEmulators, :BackgroundCosmologyExt)
     include("test_background_struct_api.jl")
@@ -116,87 +116,71 @@ elseif "ci_efficiency" in ARGS
     include("test_growth_query_ad.jl")
     include("test_cubic_b_spline_ad.jl")
     include("test_ext_reactant.jl")
+    include("test_reactant_akima_edges.jl")
 else
 @testset "AbstractEmulators test" begin
-    # Aqua.jl quality assurance tests
-    include("test_aqua.jl")
-
-    # Extension tests
-    include("test_extensions.jl")
-    include("test_extension_boundary_contracts.jl")
-    include("test_neutrino_lookup.jl")
-    include("test_curvature_gradients.jl")
-    include("test_growth_query_ad.jl")
-    include("test_neutrino_hybrid.jl")
-
-    # Official artifact tests
-    include("test_official_artifacts.jl")
-
-    # Core functionality tests
-    include("test_core_functionality.jl")
-
-    # Type stability tests
-    include("test_type_stability.jl")
-
-    # Input validation tests
-    include("test_input_validation.jl")
-
-    # Numerical safety validation tests
-    include("test_numerical_safety.jl")
-
-    # GenericEmulator tests
-    include("test_generic_emulator.jl")
-
-    # GenericEmulator automatic differentiation tests
-    include("test_emulator_autodiff.jl")
-
-    # LuxEmulator automatic differentiation tests
-    include("test_lux_emulator_autodiff.jl")
-    include("test_lux_mlp_mooncake.jl")
-    include("test_lux_mlp_preferences.jl")
-
-    # Akima interpolation tests
-    include("test_akima_interpolation.jl")
-
-    # Reactant extension spline equivalence tests
-    include("test_ext_reactant.jl")
-    include("test_reactant_akima_edges.jl")
-
-    # Cubic Spline interpolation tests
-    include("test_cubic_spline.jl")
-    include("test_cubic_spline_ad.jl")
-    include("test_spline_plans.jl")
-
-    # Cubic B-Spline interpolation tests
-    include("test_cubic_b_spline_basis.jl")
-    include("test_cubic_b_spline_solver.jl")
-    include("test_cubic_b_spline_host_solver.jl")
-    include("test_cubic_b_spline.jl")
-    include("test_cubic_b_spline_plan.jl")
-    include("test_cubic_b_spline_ad.jl")
-    include("test_cubic_b_spline_plan_pullback.jl")
-    include("test_bspline_review_regressions.jl")
-    include("test_bspline_final_edges.jl")
-    include("test_bspline_review_reactant.jl")
-    include("test_cubic_b_spline_streamed_geometry.jl")
-    include("test_threads.jl")
-    include("test_cubic_b_spline_gaps.jl")
-    include("test_lowlevel_spline_pullbacks.jl")
-    include("test_cubic_b_spline_dense_operator.jl")
-    include("test_cubic_b_spline_one_shot_reactant.jl")
-    include("test_cubic_b_spline_scalar_reactant.jl")
-    include("test_cubic_b_spline_affine_reactant.jl")
-    include("test_cubic_b_spline_abstract_inputs.jl")
-    include("test_reference_scipy.jl")
-
-    # Edge cases and additional coverage tests
-    include("test_edge_cases.jl")
-
-    # Chebyshev optimization tests
-    include("test_chebyshev.jl")
-    include("test_performance_regressions.jl")
-    include("test_background_performance.jl")
-    include("test_distance_ad_callers.jl")
+    for file in (
+        "test_aqua.jl",
+        "test_extensions.jl",
+        "test_extension_boundary_contracts.jl",
+        "test_neutrino_lookup.jl",
+        "test_curvature_gradients.jl",
+        "test_growth_query_ad.jl",
+        "test_neutrino_hybrid.jl",
+        "test_official_artifacts.jl",
+        "test_core_functionality.jl",
+        "test_type_stability.jl",
+        "test_input_validation.jl",
+        "test_numerical_safety.jl",
+        "test_generic_emulator.jl",
+        "test_emulator_autodiff.jl",
+        "test_lux_emulator_autodiff.jl",
+        "test_lux_mlp_mooncake.jl",
+        "test_lux_mlp_preferences.jl",
+        "test_akima_interpolation.jl",
+        "test_ext_reactant.jl",
+        "test_reactant_akima_edges.jl",
+        "test_cubic_spline.jl",
+        "test_cubic_spline_ad.jl",
+        "test_spline_plans.jl",
+        "test_cubic_b_spline_basis.jl",
+        "test_cubic_b_spline_solver.jl",
+        "test_cubic_b_spline_host_solver.jl",
+        "test_cubic_b_spline.jl",
+        "test_cubic_b_spline_plan.jl",
+        "test_cubic_b_spline_ad.jl",
+        "test_cubic_b_spline_plan_pullback.jl",
+        "test_bspline_review_regressions.jl",
+        "test_bspline_final_edges.jl",
+        "test_bspline_review_reactant.jl",
+        "test_cubic_b_spline_streamed_geometry.jl",
+        "test_threads.jl",
+        "test_cubic_b_spline_gaps.jl",
+        "test_lowlevel_spline_pullbacks.jl",
+        "test_cubic_b_spline_dense_operator.jl",
+        "test_cubic_b_spline_one_shot_reactant.jl",
+        "test_cubic_b_spline_scalar_reactant.jl",
+        "test_cubic_b_spline_affine_reactant.jl",
+        "test_cubic_b_spline_abstract_inputs.jl",
+        "test_reference_scipy.jl",
+        "test_edge_cases.jl",
+        "test_chebyshev.jl",
+        "test_performance_regressions.jl",
+        "test_background_performance.jl",
+        "test_distance_ad_callers.jl",
+    )
+        @info "Starting test file" file
+        flush(stderr)
+        started = time_ns()
+        if "isolate-akima" in ARGS && file == "test_reactant_akima_edges.jl"
+            # Run the same assertions once, without inheriting prior compiler state.
+            script = joinpath(@__DIR__, file)
+            run(`$(Base.julia_cmd()) --startup-file=no --project=$(dirname(Base.active_project())) $script`)
+        else
+            include(file)
+        end
+        @info "Finished test file" file seconds=round((time_ns() - started) / 1e9; digits=1)
+    end
 end
 end
 end

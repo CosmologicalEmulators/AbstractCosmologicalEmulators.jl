@@ -17,12 +17,18 @@ using AbstractCosmologicalEmulators
         compiled = Reactant.@compile sync=true donated_args=:none gradient_u(uR, tR, tqR)
         forward = Reactant.@compile sync=true donated_args=:none AbstractCosmologicalEmulators.akima_interpolation(uR, tR, tqR)
         changed = matrix ? hcat(sin.(t), fill(-2.0, 12)) : sin.(t)
-        for u in (initial, changed, initial)
+        linear = 2 .* t .- 0.7
+        plateau = vcat(zeros(4), range(0.1, 1.0; length=4), ones(4))
+        cases = matrix ? (initial, changed, initial) : (initial, linear, plateau, changed, initial)
+        for u in cases
             input = Reactant.to_rarray(u)
             got = Array(compiled(input, tR, tqR))
-            reference = reshape(ForwardDiff.gradient(v -> loss(reshape(v, size(u)), t, tq), vec(u)), size(u))
             @test all(isfinite, got)
-            @test got ≈ reference rtol=1e-9 atol=1e-9
+            # At the plateau kinks only finiteness, not a unique derivative, is required.
+            if u !== plateau
+                reference = reshape(ForwardDiff.gradient(v -> loss(reshape(v, size(u)), t, tq), vec(u)), size(u))
+                @test got ≈ reference rtol=1e-9 atol=1e-9
+            end
             @test Array(forward(input, tR, tqR)) ≈ AbstractCosmologicalEmulators.akima_interpolation(u, t, tq) rtol=1e-12 atol=1e-12
             @test Array(input) == u
         end
