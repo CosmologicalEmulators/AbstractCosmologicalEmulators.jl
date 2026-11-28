@@ -175,7 +175,9 @@ else
         if "isolate-akima" in ARGS && file == "test_reactant_akima_edges.jl"
             # Run the same assertions once, without inheriting prior compiler state.
             script = joinpath(@__DIR__, file)
-            run(`$(Base.julia_cmd()) --startup-file=no --project=$(dirname(Base.active_project())) $script`)
+            # Keep the child's own test summary visible. Record its exit status
+            # in the parent without aborting the remaining test files on failure.
+            @test success(pipeline(`$(Base.julia_cmd()) --startup-file=no --project=$(dirname(Base.active_project())) $script`; stdout, stderr))
         else
             include(file)
         end

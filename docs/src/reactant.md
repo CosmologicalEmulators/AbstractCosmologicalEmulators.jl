@@ -15,6 +15,12 @@ without repeating those tests.
 | Akima/cubic/B-spline kernels | Extension methods and compiled tests |
 | Analytic background, distances and growth | Not currently supported for Reactant compilation |
 
+On Julia 1.11.9, compiling reusable callable spline objects and plans under
+Reactant [crashed during code generation](https://github.com/CosmologicalEmulators/AbstractCosmologicalEmulators.jl/actions/runs/30220428097).
+The suite therefore skips those object/plan cases on the 1.11 series. For those
+compiled workflows use Julia 1.10 or 1.12; this is not a restriction on the
+plain Julia interpolators.
+
 Construct reusable geometry on the host, then move its numerical arrays to the
 device. Scalar policy choices and fixed shapes remain compilation configuration.
 For B-splines, dynamic queries support `:clamp` and `:zero`, not `:throw`.

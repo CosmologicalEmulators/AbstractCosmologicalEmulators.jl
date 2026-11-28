@@ -29,7 +29,9 @@ using AbstractCosmologicalEmulators
                 reference = reshape(ForwardDiff.gradient(v -> loss(reshape(v, size(u)), t, tq), vec(u)), size(u))
                 @test got ≈ reference rtol=1e-9 atol=1e-9
             end
-            @test Array(forward(input, tR, tqR)) ≈ AbstractCosmologicalEmulators.akima_interpolation(u, t, tq) rtol=1e-12 atol=1e-12
+            values = Array(forward(input, tR, tqR))
+            @test all(isfinite, values)
+            @test values ≈ AbstractCosmologicalEmulators.akima_interpolation(u, t, tq) rtol=1e-12 atol=1e-12
             @test Array(input) == u
         end
         @test Array(tR) == t
