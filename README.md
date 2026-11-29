@@ -44,13 +44,12 @@ plan = CubicBSplinePlan(sites, query)
 result = plan(2 .* sites .+ 1)
 ```
 
-The package also loads the official frozen `300303` emulator pair into
+The package loads only the 16 [hybrid-neutrino scalar emulators](https://doi.org/10.5281/zenodo.24639058) into
 `AbstractCosmologicalEmulators.trained_emulators`. Loading the package may
 therefore download artifacts on first use. Call `run_emulator(input, emulator)`
 with an explicit model; consult its metadata for parameter ordering and domain.
 
-**Keep the models distinct:** trained neural artifacts take total neutrino mass
-and retain their historical training conventions. Analytic cosmology takes
+**Keep the models distinct:** the neural models have either fixed masses or a sampled degenerate mass sum. Analytic cosmology takes
 exactly three individual masses and explicit Neff/growth prescriptions.
 
 **Reactant support is not package-wide:** supported Lux/Generic emulator and

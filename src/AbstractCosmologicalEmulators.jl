@@ -41,19 +41,11 @@ const trained_emulators = Dict{String,GenericEmulator}()
 function __init__()
     empty!(trained_emulators)
 
-    trained_emulators["ACE_mnuw0wacdm_sigma8_basis"] = load_trained_emulator(
-        joinpath(
-            artifact"ACE_mnuw0wacdm_sigma8_basis",
-            "trained_ace_mnuw0wacdm_sigma8_basis_300303",
-        ),
-    )
-
-    trained_emulators["ACE_mnuw0wacdm_ln10As_basis"] = load_trained_emulator(
-        joinpath(
-            artifact"ACE_mnuw0wacdm_ln10As_basis",
-            "trained_ace_mnuw0wacdm_ln10As_basis_300303",
-        ),
-    )
+    for geometry in ("mnuw0waCDM", "mnuOkLCDM"), masses in ("onemassiveneutrino", "threedegenerateneutrinos"),
+        helium in ("", "_freeYHe"), basis in ("ln10As", "sigma8")
+        name = "$(geometry)_$(masses)$(helium)_$(basis)"
+        trained_emulators[name] = load_trained_emulator(@artifact_str(name))
+    end
 
     return nothing
 end

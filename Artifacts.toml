@@ -1,22 +1,129 @@
-# AbstractCosmologicalEmulators.jl Artifacts Configuration
-# Official mnuw0waCDM emulator artifacts.
+# Official scalar emulator artifacts. Archive filenames are immutable.
 
-[ACE_mnuw0wacdm_sigma8_basis]
-git-tree-sha1 = "677213c0fd48b3b89536855585fecd6bbdd1fc11"
-description = "ACE emulator for mnuw0waCDM cosmology with sigma8 basis (300303 training samples)"
-author = "Marco Bonici"
-doi = "10.5281/zenodo.20564773"
+[mnuOkLCDM_threedegenerateneutrinos_ln10As]
+git-tree-sha1 = "0fb61b5343fe5d50bcd97c0d0d4c517ddf9cc775"
+doi = "10.5281/zenodo.24639058"
 
-    [[ACE_mnuw0wacdm_sigma8_basis.download]]
-    url = "https://zenodo.org/api/records/20564773/files/trained_ace_mnuw0wacdm_sigma8_basis_300303.tar.xz/content"
-    sha256 = "24d98eaf1092c2e45c73b6bede77495a8988c52bbc94b9f97eb5bfc28e49c395"
+    [[mnuOkLCDM_threedegenerateneutrinos_ln10As.download]]
+    url = "https://zenodo.org/api/records/24639058/files/ACE_hybrid_curved_degenerate_default_ln10As_100k.tar.gz/content"
+    sha256 = "3f77bc274534545d624f0a5d3da1af8c0e1c59b060e4308225fbb7325aa75ebc"
 
-[ACE_mnuw0wacdm_ln10As_basis]
-git-tree-sha1 = "855e668ebfe5df1430f7b99f6d82adbe445a7896"
-description = "ACE emulator for mnuw0waCDM cosmology with ln10As basis (300303 training samples)"
-author = "Marco Bonici"
-doi = "10.5281/zenodo.20564773"
+[mnuOkLCDM_threedegenerateneutrinos_sigma8]
+git-tree-sha1 = "34cf2c9efcf64373f73ef1f2bcf9abdd8ed7146e"
+doi = "10.5281/zenodo.24639058"
 
-    [[ACE_mnuw0wacdm_ln10As_basis.download]]
-    url = "https://zenodo.org/api/records/20564773/files/trained_ace_mnuw0wacdm_ln10As_basis_300303.tar.xz/content"
-    sha256 = "aded6b5807b428c1930f1897d77ed2273e9bbade36c9384067d6dae15681e905"
+    [[mnuOkLCDM_threedegenerateneutrinos_sigma8.download]]
+    url = "https://zenodo.org/api/records/24639058/files/ACE_hybrid_curved_degenerate_default_sigma8_m_0_100k.tar.gz/content"
+    sha256 = "2f5dcfabb7a1b37c3edb896498282fb3a88474eb09b4794897771b1575459255"
+
+[mnuOkLCDM_threedegenerateneutrinos_freeYHe_ln10As]
+git-tree-sha1 = "48e99df8addee5517c218c9a315ab5bcfa71d5f4"
+doi = "10.5281/zenodo.24639058"
+
+    [[mnuOkLCDM_threedegenerateneutrinos_freeYHe_ln10As.download]]
+    url = "https://zenodo.org/api/records/24639058/files/ACE_hybrid_curved_degenerate_free_ln10As_100k.tar.gz/content"
+    sha256 = "34cb986eefbddd17363825d30506e6d1b7228789fcd3cf2db6eb56722f14fcf6"
+
+[mnuOkLCDM_threedegenerateneutrinos_freeYHe_sigma8]
+git-tree-sha1 = "e15ae535c2c3306cea4423a2635bb5f4498da957"
+doi = "10.5281/zenodo.24639058"
+
+    [[mnuOkLCDM_threedegenerateneutrinos_freeYHe_sigma8.download]]
+    url = "https://zenodo.org/api/records/24639058/files/ACE_hybrid_curved_degenerate_free_sigma8_m_0_100k.tar.gz/content"
+    sha256 = "e3a7f12778e3369f891d97b25fedbc5880f292002b42724ee7900aafc773efe8"
+
+[mnuOkLCDM_onemassiveneutrino_ln10As]
+git-tree-sha1 = "eafa97dfd949711dbf111b15fe80b428e05026ed"
+doi = "10.5281/zenodo.24639058"
+
+    [[mnuOkLCDM_onemassiveneutrino_ln10As.download]]
+    url = "https://zenodo.org/api/records/24639058/files/ACE_hybrid_curved_single_default_ln10As_100k.tar.gz/content"
+    sha256 = "ede81e02fba32b09a8e9ada85201d9df2d1f7ffbb5d91fa86718a065cc6aeaed"
+
+[mnuOkLCDM_onemassiveneutrino_sigma8]
+git-tree-sha1 = "8f5eab36d85e1dcd6c813ffbda6c2e91782d26cf"
+doi = "10.5281/zenodo.24639058"
+
+    [[mnuOkLCDM_onemassiveneutrino_sigma8.download]]
+    url = "https://zenodo.org/api/records/24639058/files/ACE_hybrid_curved_single_default_sigma8_m_0_100k.tar.gz/content"
+    sha256 = "ee4b865afc8e80210337c9f0aeb2529020f29f76367a80a46f3bc05df15561d5"
+
+[mnuOkLCDM_onemassiveneutrino_freeYHe_ln10As]
+git-tree-sha1 = "b8e8d6102252f528c23f30addf1ef010874e8e2c"
+doi = "10.5281/zenodo.24639058"
+
+    [[mnuOkLCDM_onemassiveneutrino_freeYHe_ln10As.download]]
+    url = "https://zenodo.org/api/records/24639058/files/ACE_hybrid_curved_single_free_ln10As_100k.tar.gz/content"
+    sha256 = "9021274200e48e91c0a2e52706140273e668f30f9e02d7489a42fb53e13d459c"
+
+[mnuOkLCDM_onemassiveneutrino_freeYHe_sigma8]
+git-tree-sha1 = "c576364dff9517c72dabd4de4c9d1afe831c0d17"
+doi = "10.5281/zenodo.24639058"
+
+    [[mnuOkLCDM_onemassiveneutrino_freeYHe_sigma8.download]]
+    url = "https://zenodo.org/api/records/24639058/files/ACE_hybrid_curved_single_free_sigma8_m_0_100k.tar.gz/content"
+    sha256 = "fdecceb38c5f90e75e285744743d75bb23eebf5a90b68bd3c17b3f1cb6e8ed13"
+
+[mnuw0waCDM_threedegenerateneutrinos_ln10As]
+git-tree-sha1 = "cfff29a8c835af76899a64ab63ebb113f26e0e0c"
+doi = "10.5281/zenodo.24639058"
+
+    [[mnuw0waCDM_threedegenerateneutrinos_ln10As.download]]
+    url = "https://zenodo.org/api/records/24639058/files/ACE_hybrid_flat_degenerate_default_ln10As_100k.tar.gz/content"
+    sha256 = "8ea7066732337aa5f012ce760d56f74a48ab283cdfe7e7243b56afb8703e83b2"
+
+[mnuw0waCDM_threedegenerateneutrinos_sigma8]
+git-tree-sha1 = "b5a30d3e3a345d8c227cd1ce8fa707a879bc06ae"
+doi = "10.5281/zenodo.24639058"
+
+    [[mnuw0waCDM_threedegenerateneutrinos_sigma8.download]]
+    url = "https://zenodo.org/api/records/24639058/files/ACE_hybrid_flat_degenerate_default_sigma8_m_0_100k.tar.gz/content"
+    sha256 = "65c2050f151b664f5c16c0fce19756e8ef0b6ce51e8f0eba1d8d7e1683789356"
+
+[mnuw0waCDM_threedegenerateneutrinos_freeYHe_ln10As]
+git-tree-sha1 = "32d0a8a6295fd5a6fffa325af973c7d2de3e259e"
+doi = "10.5281/zenodo.24639058"
+
+    [[mnuw0waCDM_threedegenerateneutrinos_freeYHe_ln10As.download]]
+    url = "https://zenodo.org/api/records/24639058/files/ACE_hybrid_flat_degenerate_free_ln10As_100k.tar.gz/content"
+    sha256 = "8b7bc8ae620ff10cbe95d7b4db8c552acfc6c8e68bcbdfdb083d32a855ef3e11"
+
+[mnuw0waCDM_threedegenerateneutrinos_freeYHe_sigma8]
+git-tree-sha1 = "0a3003ec7a3b94f44b766cb589b36fa6decdb950"
+doi = "10.5281/zenodo.24639058"
+
+    [[mnuw0waCDM_threedegenerateneutrinos_freeYHe_sigma8.download]]
+    url = "https://zenodo.org/api/records/24639058/files/ACE_hybrid_flat_degenerate_free_sigma8_m_0_100k.tar.gz/content"
+    sha256 = "bbcb2ff6271f49089c2c2b1fc72d17c10952de6e86746f929b9cda0c775959d9"
+
+[mnuw0waCDM_onemassiveneutrino_ln10As]
+git-tree-sha1 = "6fc1716faa71463ed5b156b4ff6fe17c99f0d589"
+doi = "10.5281/zenodo.24639058"
+
+    [[mnuw0waCDM_onemassiveneutrino_ln10As.download]]
+    url = "https://zenodo.org/api/records/24639058/files/ACE_hybrid_flat_single_default_ln10As_100k.tar.gz/content"
+    sha256 = "cf9917f04d269a47ae8d7e908fe282daf41a5ff587778db518462ca1776a28e7"
+
+[mnuw0waCDM_onemassiveneutrino_sigma8]
+git-tree-sha1 = "66846e44d25384f489663ac9d40cd5be443380ab"
+doi = "10.5281/zenodo.24639058"
+
+    [[mnuw0waCDM_onemassiveneutrino_sigma8.download]]
+    url = "https://zenodo.org/api/records/24639058/files/ACE_hybrid_flat_single_default_sigma8_m_0_100k.tar.gz/content"
+    sha256 = "841b8f58effd136e6c3ec26b7482d2915410fccd0193926a6821706323e48049"
+
+[mnuw0waCDM_onemassiveneutrino_freeYHe_ln10As]
+git-tree-sha1 = "f30cc086a92ca28453342fa3651aa2c137d3cf48"
+doi = "10.5281/zenodo.24639058"
+
+    [[mnuw0waCDM_onemassiveneutrino_freeYHe_ln10As.download]]
+    url = "https://zenodo.org/api/records/24639058/files/ACE_hybrid_flat_single_free_ln10As_100k.tar.gz/content"
+    sha256 = "5904275e0651fc92efc1ed11acfa807b10a604fd1110c1c37a9e6d0d0b89933e"
+
+[mnuw0waCDM_onemassiveneutrino_freeYHe_sigma8]
+git-tree-sha1 = "ba1f6898e46fc93b3b79b85b029db4a3cd7f0d32"
+doi = "10.5281/zenodo.24639058"
+
+    [[mnuw0waCDM_onemassiveneutrino_freeYHe_sigma8.download]]
+    url = "https://zenodo.org/api/records/24639058/files/ACE_hybrid_flat_single_free_sigma8_m_0_100k.tar.gz/content"
+    sha256 = "f555bc8eeb54cd91a3b71452784539f28d649b69ae7ebe7a0daf937023c4577b"

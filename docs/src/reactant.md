@@ -35,9 +35,9 @@ not claim to measure accelerator performance.
 ```@example reactant_emulator
 using AbstractCosmologicalEmulators, Reactant
 Reactant.set_default_backend("cpu")
-host = AbstractCosmologicalEmulators.trained_emulators["ACE_mnuw0wacdm_sigma8_basis"]
+host = AbstractCosmologicalEmulators.trained_emulators["mnuw0waCDM_onemassiveneutrino_sigma8"]
 device = to_reactant(host)
-input = [1.35, 0.82, 0.97, 68.5, 0.0224, 0.119, 0.08, -1.25, 0.65]
+input = [1.35, 0.82, 0.97, 68.5, 0.0224, 0.119, -1.25, 0.65, 3.044]
 x = Reactant.to_rarray(input)
 compiled = Reactant.@compile sync=true donated_args=:none run_emulator(x, device)
 prediction = Array(compiled(x, device))

@@ -250,6 +250,13 @@ function load_trained_emulator(path::String;
 
     # Load NN architecture and weights
     nn_dict = JSON.parsefile(joinpath(path, nn_setup_file))
+    schema_file = joinpath(path, "schema.json")
+    if isfile(schema_file)
+        schema = JSON.parsefile(schema_file)
+        if haskey(schema, "thermal")
+            get!(nn_dict, "emulator_description", Dict{String,Any}())["neutrino_prescription"] = schema["thermal"]
+        end
+    end
     weights = NPZ.npzread(joinpath(path, weights_file))
     trained_nn = init_emulator(nn_dict, weights, backend; validate=validate)
 

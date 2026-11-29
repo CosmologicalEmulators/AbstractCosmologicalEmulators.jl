@@ -22,39 +22,24 @@ is a CPU backend. Use Lux for the [supported Reactant path](reactant.md).
 
 ## Official artifacts
 
-The package registry contains the frozen `300303` mnuw0waCDM pair:
-
-- `ACE_mnuw0wacdm_sigma8_basis`
-- `ACE_mnuw0wacdm_ln10As_basis`
+The registry contains 16 [scalar emulators](https://doi.org/10.5281/zenodo.24639058).
+Keys have the form `<cosmology>_<neutrinos>[_freeYHe]_<amplitude>`:
+`mnuw0waCDM` or `mnuOkLCDM`, `onemassiveneutrino` or `threedegenerateneutrinos`,
+and `ln10As` or `sigma8` (total matter at redshift zero). Omit `_freeYHe` for
+CLASS-default helium. The thermal prescription is in the emulator description,
+not its key. These models predict **11 outputs**, not the retired pair's seven;
+consult `schema.json` for the ordered features and labels. Internal validation
+is not an independent accuracy test; some fits predict nonpositive distances.
 
 ```@example emulator
 using AbstractCosmologicalEmulators
-emu = AbstractCosmologicalEmulators.trained_emulators["ACE_mnuw0wacdm_sigma8_basis"]
-# z, σ8, ns, H0, ω_b, ω_c, Σmν, w0, wa
-input = [1.35, 0.82, 0.97, 68.5, 0.0224, 0.119, 0.08, -1.25, 0.65]
-prediction = run_emulator(input, emu)
-@assert length(prediction) == 7 && all(isfinite, prediction)
-round.(prediction; digits=5)
+models = AbstractCosmologicalEmulators.trained_emulators
+names = sort!(collect(keys(models)))  # loaded models
+emu = models["mnuw0waCDM_onemassiveneutrino_ln10As"]
+# z, ln10As, ns, H0, omega_b, omega_c, w0, wa, Neff
+prediction = run_emulator([0.5, 3.044, 0.96, 67., 0.022, 0.12, -1., 0., 3.044], emu)
+@assert length(prediction) == 11 && all(isfinite, prediction)
 ```
-
-The ln10As-basis model replaces the second input by ln(10¹⁰ Aₛ). These models
-take H₀, **not** h, and take **total** neutrino mass in eV. Consult the artifact
-metadata before constructing inputs:
-
-```julia
-get_emulator_description(emu)  # prints metadata; returns nothing
-```
-
-Outputs are, in order: the complementary amplitude parameter (ln10As or σ8),
-σ8(z), the drag sound horizon, H(z), radial distance, D(z), and f(z).
-
-!!! warning "Frozen training physics"
-    These existing neural artifacts retain their historical training labels,
-    including the old scalar-neutrino growth convention. They were **not**
-    retrained when the analytic API moved to three physical masses. Do not use
-    their background outputs as an exact reference for the new analytic model.
-    Artifact tests compare against frozen historical references; the three-mass
-    background has separate CLASS/CAMB validation fixtures.
 
 ## Load another trained artifact
 
