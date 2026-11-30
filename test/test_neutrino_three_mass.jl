@@ -41,7 +41,8 @@ _nu3_rows(file) = [split(l) for l in eachline(joinpath(NU3_FIXTURES, file)) if !
         for m in scalars, call in calls
             err = try; call(m); nothing; catch e; e; end
             @test err isa ArgumentError
-            @test occursin("three", err.msg) && occursin("emulator", err.msg)
+            @test occursin("three physical masses", err.msg)
+            @test occursin("not split automatically", err.msg)
         end
         # tracked scalars are rejected too (no silent Σm → split conversion)
         @test_throws ArgumentError ForwardDiff.derivative(m -> ext.E_z(1.0, nu3_cosmo(Ωcb0, h; mν=m)), 0.06)

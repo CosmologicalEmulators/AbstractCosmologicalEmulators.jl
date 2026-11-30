@@ -56,7 +56,6 @@ end
 function _get_weight_bias(i::Int, n_in::Int, n_out::Int, weight_bias, NN_dict::AbstractDict{String,Any})
     weight = reshape(weight_bias[i:i+n_out*n_in-1], n_out, n_in)
     bias = weight_bias[i+n_out*n_in:i+n_out*n_in+n_out-1]
-    i += n_out*n_in+n_out-1+1
     return (weight = weight, bias = bias)
 end
 

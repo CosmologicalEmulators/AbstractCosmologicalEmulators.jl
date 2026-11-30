@@ -889,7 +889,6 @@ function AbstractCosmologicalEmulators._evaluate_stencil(
     c::DeviceMat
 )
     n_query = length(stencil.i1)
-    n_series = size(c, 2)
 
     w1 = reshape(stencil.w1, n_query, 1)
     w2 = reshape(stencil.w2, n_query, 1)
