@@ -912,7 +912,7 @@ function ChainRulesCore.rrule(::typeof(_cubic_spline_coefficients), u::AbstractM
             # ∂L/∂A = -λ * z^T.
             # For diagonal i: sum_col (-λ[i, col] * z[i, col])
 
-            for col in 1:n_cols
+            @views for col in 1:n_cols
                 @. ∂dl -= λ[2:end, col] * z[1:end-1, col]
                 @. ∂du -= λ[1:end-1, col] * z[2:end, col]
                 @. ∂d_tmp -= λ[:, col] * z[:, col]
