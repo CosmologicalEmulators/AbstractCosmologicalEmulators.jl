@@ -123,8 +123,8 @@ any three-mass split.
   species, `Neff = 3.044` radiation, photons at the CLASS `Tcmb`). Its radiation
   content differs from the retired one-species scalar default (which used the fixed
   photon density `Ωγ0 h² = 2.469e-5`); this is intentional.
-- The **neural emulators are unchanged**: `run_emulator` inputs and the training
-  data still use the **total** neutrino mass `Σmν`.
+- Neural models fix the masses or take a degenerate mass sum; see the
+  [registry migration](emulators.md) before passing an existing input vector.
 - The nine-positional-argument cosmology constructor remains supported, now with a
   three-mass `mν` argument.
 - This is a smooth-neutrino background (and the documented scale-independent growth

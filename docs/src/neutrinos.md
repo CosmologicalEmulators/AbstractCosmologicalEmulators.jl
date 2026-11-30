@@ -7,8 +7,8 @@ sector changes: AbstractCosmologicalEmulators.jl provides two thermal prescripti
 and an explicit piecewise combination of them.
 
 This page describes the analytic model, **not** the frozen neural-emulator
-training labels. Neural emulators still take total neutrino mass with the
-splitting used in their training data. See [Analytic cosmology](background.md)
+training labels. The default analytic prescription is hybrid. Neural models
+fix the masses or sample a degenerate mass sum. See [Analytic cosmology](background.md)
 for the callable API and the separate growth approximations.
 
 For example, compare expansion at the same physical parameters:
@@ -158,7 +158,7 @@ for the same `Neff`.
 
 ## Hybrid: cooling below the reference, radiation above
 
-The opt-in `neutrino_prescription=:hybrid` selects `:temperature` for
+The default `neutrino_prescription=:hybrid` selects `:temperature` for
 `Neff < 3.044` and `:radiation` for `Neff ≥ 3.044`. It keeps all three masses
 fixed and accepts finite positive `Neff`. Equal masses represent the
 three-degenerate-species approximation; unequal and exactly zero masses remain
@@ -182,6 +182,9 @@ the two physical densities coincide for every `Neff`.
 The thermal prescription does not specify a complete BBN history. Joint BBN
 inference must use a compatible physical model, not merely the same numerical
 value of final `Neff`. The default prescription is `:hybrid`.
+To reproduce the previous analytic default, request temperature scaling explicitly.
+For massive neutrinos the value can differ above the switch; at equality the
+value agrees but the selected derivative is now the radiation-side derivative.
 
 ## Expansion rate and closure
 

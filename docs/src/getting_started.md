@@ -13,7 +13,7 @@ For development, activate the checkout and use `Pkg.instantiate()`. Examples on
 the development site describe the development API; an older registered release
 may not contain all of these features.
 
-Importing AbstractCosmologicalEmulators.jl loads the two [official emulator artifacts](emulators.md) into its
+Importing AbstractCosmologicalEmulators.jl loads the 16 [official emulator artifacts](emulators.md) into its
 registry. Their first installation needs network access and disk space; Julia's
 artifact cache is reused afterward. The interpolation examples below do not use
 the networks, but package initialization still loads those artifacts.

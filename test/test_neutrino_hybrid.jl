@@ -38,11 +38,13 @@ end
     end
     # ForwardDiff 1.x can order equal-valued Duals by their partials. Both
     # seeds must nevertheless select the radiation branch at the switch.
-    for seed in (-1., 1.)
-        n = ForwardDiff.Dual{Nothing}(N0, seed)
+    for T in (Float32, Float64), seed in (T(-1), T(1))
+        n = ForwardDiff.Dual{Nothing}(T(N0), seed)
         ν = BG._neutrino_background((.02, .02, .02), n, :hybrid)
         @test ForwardDiff.partials(ν.temperature_ratio)[1] == 0
         @test ForwardDiff.partials(ν.massless_count)[1] == seed
+        left = ForwardDiff.Dual{Nothing}(prevfloat(T(N0)), seed)
+        @test ForwardDiff.partials(BG._neutrino_background((.02,.02,.02), left, :hybrid).temperature_ratio)[1] != 0
     end
     for bad in (0., -1., NaN, Inf)
         @test_throws ArgumentError BG._neutrino_background((.02, .02, .02), bad, :hybrid)

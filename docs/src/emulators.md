@@ -22,6 +22,18 @@ is a CPU backend. Use Lux for the [supported Reactant path](reactant.md).
 
 ## Official artifacts
 
+### Migrating from seven to eleven outputs
+
+The two `ACE_mnuw0wacdm_*_basis` keys were removed, not aliased. These are new
+networks, not renames. **Rebuild the input vector** and **reselect outputs by label**.
+For example, the old flat vector ended in `Mnu, w0, wa`; the new flat, default-helium,
+one-mass vector ends in `w0, wa, Neff`. Both have length nine. The one-mass models
+fix the masses to `(0.06, 0, 0)` eV; only the degenerate models take a mass sum.
+The old third output was the drag scale; the new third output is `sigma8_cb_0`.
+Read `emu.TrainedEmulator.Description["emulator_description"]` and inspect its
+`"parameters"` and `"outputs"` before indexing. For inverse models the observed `sigma8_m_0` range is an envelope,
+not an independent rectangular prior.
+
 The registry contains 16 [scalar emulators](https://doi.org/10.5281/zenodo.24639058).
 Keys have the form `<cosmology>_<neutrinos>[_freeYHe]_<amplitude>`:
 `mnuw0waCDM` or `mnuOkLCDM`, `onemassiveneutrino` or `threedegenerateneutrinos`,
@@ -56,6 +68,7 @@ emulator throughout an inference run.
 | Default file | Content |
 |:--|:--|
 | `nn_setup.json` | Architecture and emulator metadata |
+| `schema.json` | Published model's ordered inputs, output labels, domain and thermal prescription |
 | `weights.npy` | Flat trained weights |
 | `inminmax.npy` | Feature-by-two input ranges |
 | `outminmax.npy` | Output-by-two ranges |

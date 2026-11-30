@@ -23,8 +23,7 @@ It does not train emulators or replace a Boltzmann solver.
 | Run tests, build documentation, or update fixtures | [Development and validation](development.md) |
 
 !!! warning "Two distinct neutrino interfaces"
-    The trained neural artifacts take **total neutrino mass** with the training
-    model's fixed splitting. The analytic background takes **three individual
+    Neural models fix the masses or take a degenerate mass sum. The analytic background takes **three individual
     physical masses**, and supports explicit Neff prescriptions. These are not
     interchangeable models or input vectors.
 

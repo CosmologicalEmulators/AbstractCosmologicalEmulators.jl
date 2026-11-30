@@ -17,7 +17,7 @@ densities Ω_b h², Ω_c h², Ω_k h², not density fractions. Dark energy follo
 be finite and nonnegative; zeros are allowed. A scalar total mass is rejected,
 no splitting is inferred, and oscillation constraints are not imposed. Shape
 is checked on construction; numerical validity is checked during evaluation.
-This does not change trained emulator inputs, which still use total mass Σmν.
+Neural models instead fix the masses or take a degenerate mass sum.
 
 `Neff` must be finite and positive. `:temperature` scales the three species'
 temperatures by `(Neff/3.044)^(1/4)` from `Tν/Tγ=0.71611`, and scales the
@@ -95,8 +95,7 @@ end
 # Neutrino conventions
 #
 # Analytic backgrounds take exactly three explicit physical masses (eV); a scalar
-# `mν` is rejected (there is no total-mass split). The total mass is still the
-# input convention of the neural emulators, which do not use this code path.
+# `mν` is rejected (there is no total-mass split). Neural inference is separate.
 #
 # Three masses `mν = [m1, m2, m3]` or `(m1, m2, m3)` (eV, each finite and ≥ 0,
 # exact zeros allowed, no rescaling): three independent Fermi-Dirac mass
@@ -123,8 +122,7 @@ const _N_UR_THREE_MASS = _NEFF_THREE_MASS - 3 * _NEFF_PER_FD_SPECIES
 
 const _SCALAR_MASS_MESSAGE = "A scalar neutrino mass `mν` is no longer supported by the analytic " *
     "background and growth functions. Pass exactly three physical masses (m1, m2, m3) in eV, " *
-    "e.g. `mν=(0.02, 0.02, 0.02)`; the total mass is not split automatically. " *
-    "(The total mass Σmν remains the input convention of the neural emulators.)"
+    "e.g. `mν=(0.02, 0.02, 0.02)`; the total mass is not split automatically."
 
 function _check_mass_triple(mν)
     mν isa Number && throw(ArgumentError(_SCALAR_MASS_MESSAGE))
@@ -161,8 +159,11 @@ function _neutrino_background(mν, Neff, prescription)
     masses = _neutrino_masses(mν)
     # Only the decision uses primal values: the thermal arithmetic remains
     # differentiated. Dual partials must not change the branch at equality.
-    cool = prescription === :temperature || (prescription === :hybrid &&
-        AbstractCosmologicalEmulators._bspline_primal(Neff) < _NEFF_THREE_MASS)
+    primal = AbstractCosmologicalEmulators._bspline_primal(Neff)
+    # Compare to 3.044 represented at the input precision, as in JAX. In
+    # particular, promoting 3.044f0 to Float64 would move the tie to the left.
+    switch = primal isa AbstractFloat ? oftype(primal, _NEFF_THREE_MASS) : _NEFF_THREE_MASS
+    cool = prescription === :temperature || (prescription === :hybrid && primal < switch)
     if cool
         scale = Neff / _NEFF_THREE_MASS
         temperature = _T_NCDM_OVER_T_CMB * scale^(1 / 4)
