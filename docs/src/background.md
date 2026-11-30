@@ -14,7 +14,7 @@ bg = Base.get_extension(AbstractCosmologicalEmulators, :BackgroundCosmologyExt)
 cosmo = bg.w0waCDMCosmology(
     h=0.67, ωb=0.0224, ωc=0.12,
     mν=(0.0, 0.0086, 0.0502),  # individual masses in eV, not a total
-    Neff=3.044, neutrino_prescription=:temperature,
+    Neff=3.044, neutrino_prescription=:hybrid,
 )
 z = [0.0, 1.0, 3.0]
 E = bg.E_z(z, cosmo)
@@ -144,17 +144,16 @@ cosmology = background.w0waCDMCosmology(
 E = background.E_z(1.0, cosmology)
 ```
 
-- `:temperature` (default): scale all three temperatures by
+- `:temperature`: scale all three temperatures by
   `(Neff/3.044)^(1/4)` and the reference massless remainder by `Neff/3.044`.
   Neff must be finite and positive. This smoothly covers the intended `[2,5]`
   domain; both number densities and nonrelativistic transitions change.
 - `:radiation`: keep the three temperatures fixed and change only the massless
   remainder. This requires `Neff ≥ 3*(0.71611/(4/11)^(1/3))^4 ≈ 3.0396`;
   smaller values raise an error rather than silently changing prescription.
-- `:hybrid`: use `:temperature` for `Neff < 3.044` and `:radiation` otherwise.
+- `:hybrid` (default): use `:temperature` for `Neff < 3.044` and `:radiation` otherwise.
   The value is continuous at 3.044; its `Neff` derivative generally has a kink.
-  At equality, AD returns the radiation-side derivative. The default remains
-  `:temperature`.
+  At equality, AD returns the radiation-side derivative.
 
 All choices retain fixed photon temperature and physical neutrino masses in eV,
 and agree at Neff = 3.044. Neff derivatives use the explicit three-mass path;

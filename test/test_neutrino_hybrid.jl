@@ -21,6 +21,13 @@ function observable(x, policy, quantity, species)
 end
 
 @testset "Hybrid thermal parameters and deterministic tie derivative" begin
+    for n in (2.8, N0, 4.0)
+        c = BG.w0waCDMCosmology(Neff=n, mν=(0.06, 0., 0.))
+        ref = BG.w0waCDMCosmology(Neff=n, mν=c.mν,
+            neutrino_prescription=n < N0 ? :temperature : :radiation)
+        @test c.neutrino_prescription === :hybrid
+        @test BG.E_z(1., c) ≈ BG.E_z(1., ref) rtol=1e-14
+    end
     for n in (2., prevfloat(N0), N0, nextfloat(N0), 4.)
         branch = n < N0 ? :temperature : :radiation
         a = @inferred BG._neutrino_background((.01, .02, .03), n, :hybrid)

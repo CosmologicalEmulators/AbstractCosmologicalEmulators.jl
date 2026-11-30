@@ -1,7 +1,7 @@
 """
     w0waCDMCosmology(; ln10Aₛ=3.0, nₛ=0.96, h=0.67, ωb=0.022, ωc=0.12,
                       ωk=0.0, mν=(0.0, 0.0, 0.0), w0=-1.0, wa=0.0,
-                      Neff=3.044, neutrino_prescription=:temperature)
+                      Neff=3.044, neutrino_prescription=:hybrid)
 
 Parameters for analytic expansion, distances and scale-independent growth.
 Load `OrdinaryDiffEqTsit5`, `Integrals`, `FastGaussQuadrature` and
@@ -23,7 +23,7 @@ This does not change trained emulator inputs, which still use total mass Σmν.
 temperatures by `(Neff/3.044)^(1/4)` from `Tν/Tγ=0.71611`, and scales the
 reference massless remainder by `Neff/3.044`. `:radiation` fixes those temperatures
 and changes only the massless remainder, requiring `Neff ≳ 3.0396`. `:hybrid`
-uses temperature rescaling below 3.044 and radiation at or above 3.044. It is
+is the default: it uses temperature rescaling below 3.044 and radiation at or above 3.044. It is
 continuous but generally has a kink in its `Neff` derivative; at the switch AD
 selects the radiation-side derivative. No prescription rescales the physical
 masses or the photon temperature, 2.7255 K.
@@ -66,7 +66,7 @@ end
 
 # The default is the explicit massless triple (three massless species).
 function w0waCDMCosmology(; ln10Aₛ=3.0, nₛ=0.96, h=0.67, ωb=0.022, ωc=0.12, ωk=0.0,
-                          mν=(0.0, 0.0, 0.0), w0=-1.0, wa=0.0, Neff=3.044, neutrino_prescription=:temperature)
+                          mν=(0.0, 0.0, 0.0), w0=-1.0, wa=0.0, Neff=3.044, neutrino_prescription=:hybrid)
     return w0waCDMCosmology(ln10Aₛ, nₛ, h, ωb, ωc, ωk, mν, w0, wa, Neff, neutrino_prescription)
 end
 
@@ -183,7 +183,7 @@ _neutrino_eltype(ν::ThermalNeutrinos) = promote_type(eltype(ν.masses), typeof(
 _Ωγ0(h, ::ThermalNeutrinos) = _ωγ_T_CMB / h^2
 
 # Ωγ0 is the photon density at T_cmb = 2.7255 K (see `_Ωγ0`), neutrinos are at 0.71611 T_cmb.
-_ΩνE2(a, Ωγ0, mν) = _ΩνE2(a, Ωγ0, _neutrino_background(mν, 3.044, :temperature))
+_ΩνE2(a, Ωγ0, mν) = _ΩνE2(a, Ωγ0, _neutrino_background(mν, 3.044, :hybrid))
 function _ΩνE2(a, Ωγ0, ν::ThermalNeutrinos)
     inverse_temperature = 1 / (_K_B_EV * ν.temperature_ratio * _T_CMB)
     prefactor = 15 / π^4 * ν.temperature_ratio^4
@@ -192,7 +192,7 @@ function _ΩνE2(a, Ωγ0, ν::ThermalNeutrinos)
     return Ωγ0 / a^4 * (prefactor * sum_F + radiation)
 end
 
-_dΩνE2da(a, Ωγ0, mν) = _dΩνE2da(a, Ωγ0, _neutrino_background(mν, 3.044, :temperature))
+_dΩνE2da(a, Ωγ0, mν) = _dΩνE2da(a, Ωγ0, _neutrino_background(mν, 3.044, :hybrid))
 function _dΩνE2da(a, Ωγ0, ν::ThermalNeutrinos)
     inverse_temperature = 1 / (_K_B_EV * ν.temperature_ratio * _T_CMB)
     prefactor = 15 / π^4 * ν.temperature_ratio^4
@@ -271,7 +271,7 @@ function _dlogEdloga_scalar(a::Number, Ωcb0, Ωγ0, Ων0, ΩΛ0, Ωk0, h, mν,
            (-3(Ωcb0)a^-4 - 4Ωγ0 * a^-5 - 2Ωk0 * a^-3 + ΩΛ0 * _dρDEda(a, w0, wa) + _dΩνE2da(a, Ωγ0, mν))
 end
 
-function _dlogEdloga(a, Ωcb0, h; mν=(0.0, 0.0, 0.0), w0=-1.0, wa=0.0, Ωk0=0.0, Neff=3.044, neutrino_prescription=:temperature)
+function _dlogEdloga(a, Ωcb0, h; mν=(0.0, 0.0, 0.0), w0=-1.0, wa=0.0, Ωk0=0.0, Neff=3.044, neutrino_prescription=:hybrid)
     masses = _neutrino_background(mν, Neff, neutrino_prescription)
     Ωγ0 = _Ωγ0(h, masses)
     Ων0 = _ΩνE2(1.0, Ωγ0, masses)::promote_type(Float64, typeof(Ωγ0), _neutrino_eltype(masses))
@@ -284,7 +284,7 @@ function _dlogEdloga(a, Ωcb0, h; mν=(0.0, 0.0, 0.0), w0=-1.0, wa=0.0, Ωk0=0.0
 end
 
 # Private argument kernel (density fractions); the struct method below wraps it.
-function _Ωma(a, Ωcb0, h; mν=(0.0, 0.0, 0.0), w0=-1.0, wa=0.0, Ωk0=0.0, Neff=3.044, neutrino_prescription=:temperature)
+function _Ωma(a, Ωcb0, h; mν=(0.0, 0.0, 0.0), w0=-1.0, wa=0.0, Ωk0=0.0, Neff=3.044, neutrino_prescription=:hybrid)
     return Ωcb0 .* a.^-3 ./ (_E_a(a, Ωcb0, h, mν, w0, wa, Ωk0, Neff, neutrino_prescription)).^2
 end
 
@@ -487,7 +487,7 @@ end
 _growth_source(::CBGrowth, a, Ωcb0, h, mν, w0, wa, Ωk0) =
     _Ωma(a, Ωcb0, h; mν, w0, wa, Ωk0)
 function _growth_source(::MatterGrowthApprox, a, Ωcb0, h, mν, w0, wa, Ωk0)
-    E = _E_a(a, Ωcb0, h, mν, w0, wa, Ωk0, 3.044, :temperature)
+    E = _E_a(a, Ωcb0, h, mν, w0, wa, Ωk0, 3.044, :hybrid)
     return (Ωcb0 / a^3 + _mass_induced_density(a, _Ωγ0(h, mν), mν)) / E^2
 end
 
@@ -497,7 +497,7 @@ _growth_source(::MatterGrowthApprox, a, Ωcb0, Ωγ0, mν, E) =
 
 function _growth_rhs!(du, u, loga, Ωcb0, h, mν, w0, wa, Ωk0, species)
     a = exp(loga)
-    masses = _neutrino_background(mν, 3.044, :temperature)
+    masses = _neutrino_background(mν, 3.044, :hybrid)
     Ωγ0 = _Ωγ0(h, masses)
     Ων0 = _ΩνE2(1.0, Ωγ0, masses)::promote_type(Float64, typeof(Ωγ0), _neutrino_eltype(masses))
     ΩΛ0 = 1.0 - (Ωγ0 + Ωcb0 + Ων0 + Ωk0)
@@ -519,7 +519,7 @@ _growth_params(::Type{T}, Ωcb0, h, ν::ThermalNeutrinos, w0, wa, Ωk0) where {T
 
 _growth_rhs(::ThermalNeutrinos, species) = (du, u, p, loga) -> _growth_three_mass!(du, u, p, loga, species)
 
-function _growth_solver(z, Ωcb0, h; mν=(0.0, 0.0, 0.0), w0=-1.0, wa=0.0, Ωk0=0.0, Neff=3.044, neutrino_prescription=:temperature, reltol=1e-5, abstol=1e-6, species=CBGrowth())
+function _growth_solver(z, Ωcb0, h; mν=(0.0, 0.0, 0.0), w0=-1.0, wa=0.0, Ωk0=0.0, Neff=3.044, neutrino_prescription=:hybrid, reltol=1e-5, abstol=1e-6, species=CBGrowth())
     amin = 1 / 139
     zs = z isa Number ? (z,) : z
     all(zi -> isfinite(zi) && amin <= 1/(1+zi) <= 1.01, zs) ||

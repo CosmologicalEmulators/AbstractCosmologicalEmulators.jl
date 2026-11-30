@@ -29,7 +29,7 @@ include("test_neutrino_lookup_contract.jl")
             @test getproperty(p, name) == getproperty(k, name)
         end
         @test p.Neff == 3.044
-        @test p.neutrino_prescription === :temperature
+        @test p.neutrino_prescription === :hybrid
         for f in (ext.E_z, ext.r_z, ext.D_z)
             @test f([0., .5, 1.], p) == f([0., .5, 1.], k)
         end
