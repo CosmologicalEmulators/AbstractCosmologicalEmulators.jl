@@ -1,5 +1,5 @@
 using AbstractCosmologicalEmulators
-using FastGaussQuadrature, Integrals, OrdinaryDiffEqTsit5, SciMLSensitivity
+using FastGaussQuadrature, OrdinaryDiffEqTsit5, SciMLSensitivity
 
 const output = isempty(ARGS) ? joinpath(@__DIR__, "output") : abspath(only(ARGS))
 const bg = Base.get_extension(AbstractCosmologicalEmulators, :BackgroundCosmologyExt)

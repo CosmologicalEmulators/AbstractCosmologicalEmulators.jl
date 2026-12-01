@@ -65,7 +65,6 @@ using Enzyme
 import ADTypes: AutoForwardDiff, AutoZygote, AutoMooncake
 using Mooncake
 using OrdinaryDiffEqTsit5
-using Integrals
 using LinearAlgebra
 using FastGaussQuadrature
 using FiniteDifferences

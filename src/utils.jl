@@ -723,14 +723,14 @@ function _akima_eval(u::AbstractMatrix, t, b::AbstractMatrix, c::AbstractMatrix,
     n_cols = size(u, 2)
     results = zeros(promote_type(eltype(u), eltype(tq)), n_query, n_cols)
 
-    @inbounds for i in 1:n_query
+    @inbounds for (row, i) in enumerate(eachindex(tq))
         idx = _akima_find_interval(t, tq[i])
         wj = tq[i] - t[idx]
 
         # Horner's method broadcasted over all columns
         # ((d*w + c)*w + b)*w + u
         @simd for col in 1:n_cols
-            results[i, col] = ((d[idx, col] * wj + c[idx, col]) * wj + b[idx, col]) * wj + u[idx, col]
+            results[row, col] = ((d[idx, col] * wj + c[idx, col]) * wj + b[idx, col]) * wj + u[idx, col]
         end
     end
 

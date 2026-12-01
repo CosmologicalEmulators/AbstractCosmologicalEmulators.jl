@@ -1,7 +1,7 @@
 module CurvatureGradientTests
 using Test, AbstractCosmologicalEmulators, ForwardDiff, Mooncake, Zygote
 using DifferentiationInterface, OrdinaryDiffEqTsit5, SciMLSensitivity
-using Integrals, FastGaussQuadrature
+using FastGaussQuadrature
 import ADTypes: AutoForwardDiff, AutoMooncake, AutoZygote
 import DifferentiationInterface: gradient
 const BG = Base.get_extension(AbstractCosmologicalEmulators, :BackgroundCosmologyExt)

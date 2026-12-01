@@ -434,12 +434,12 @@ function ChainRulesCore.rrule(::typeof(_akima_eval), u::AbstractMatrix, t, b::Ab
     results = zeros(T, n_query, n_cols)
 
     # Forward pass using optimized matrix implementation
-    @inbounds for i in 1:n_query
+    @inbounds for (row, i) in enumerate(eachindex(tq))
         idx = _akima_find_interval(t, tq[i])
         wj = tq[i] - t[idx]
 
         @simd for col in 1:n_cols
-            results[i, col] = ((d[idx, col] * wj + c[idx, col]) * wj + b[idx, col]) * wj + u[idx, col]
+            results[row, col] = ((d[idx, col] * wj + c[idx, col]) * wj + b[idx, col]) * wj + u[idx, col]
         end
     end
 
@@ -452,10 +452,10 @@ function ChainRulesCore.rrule(::typeof(_akima_eval), u::AbstractMatrix, t, b::Ab
         b̄ = zero(b)
         c̄ = zero(c)
         d̄ = zero(d)
-        tq̄ = zeros(promote_type(eltype(ȳ_unthunked), eltype(tq)), n_query)
+        tq̄ = similar(tq, promote_type(eltype(ȳ_unthunked), eltype(tq)), axes(tq))
 
         # Compute gradients for all columns
-        @inbounds for i in 1:n_query
+        @inbounds for (row, i) in enumerate(eachindex(tq))
             idx = _akima_find_interval(t, tq[i])
             wj = tq[i] - t[idx]
             wj_sq = wj * wj
@@ -465,7 +465,7 @@ function ChainRulesCore.rrule(::typeof(_akima_eval), u::AbstractMatrix, t, b::Ab
             t̄_accum = zero(eltype(t̄))
 
             @simd for col in 1:n_cols
-                ȳ_ic = ȳ_unthunked[i, col]
+                ȳ_ic = ȳ_unthunked[row, col]
                 if !iszero(ȳ_ic)
                     # Polynomial derivative: f'(w) = 3*d*w² + 2*c*w + b
                     dwj = 3 * d[idx, col] * wj_sq + 2 * c[idx, col] * wj + b[idx, col]

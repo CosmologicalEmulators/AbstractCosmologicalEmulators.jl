@@ -16,7 +16,7 @@ if order == "mooncake_first"
     @test Base.get_extension(ACE, :MooncakeExt) !== nothing
     @test Base.get_extension(ACE, :BackgroundCosmologyExt) === nothing
 end
-using OrdinaryDiffEqTsit5, SciMLSensitivity, Integrals, FastGaussQuadrature
+using OrdinaryDiffEqTsit5, SciMLSensitivity, FastGaussQuadrature
 @test Base.get_extension(ACE, :BackgroundCosmologyExt) !== nothing
 if order in ("background_first", "concurrent")
     @test Base.get_extension(ACE, :MooncakeExt) === nothing

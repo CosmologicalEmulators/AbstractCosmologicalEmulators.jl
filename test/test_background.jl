@@ -1,6 +1,6 @@
 using Test
 using OrdinaryDiffEqTsit5
-using Integrals
+using QuadGK: quadgk
 using LinearAlgebra
 using FastGaussQuadrature
 using ForwardDiff
@@ -49,12 +49,8 @@ if !isnothing(ext)
     # Helper check functions for testing accuracy
     # These use high-precision integration for verification
     function r̃_z_check(z, Ωcb0, h; mν=(0.0, 0.0, 0.0), w0=-1.0, wa=0.0, Ωk0=0.0)
-        p = [Ωcb0, h, w0, wa, Ωk0]
-        f(x, p) = 1 / E_a(ext._a_z(x), bg_cosmo(p[1], p[2]; mν=mν, w0=p[3], wa=p[4], Ωk0=p[5]))
-        domain = (zero(eltype(z)), z) # (lb, ub)
-        prob = IntegralProblem(f, domain, p; reltol=1e-12)
-        sol = solve(prob, QuadGKJL())[1]
-        return sol
+        cosmo = bg_cosmo(Ωcb0, h; mν, w0, wa, Ωk0)
+        return first(quadgk(x -> inv(E_a(ext._a_z(x), cosmo)), zero(z), z; rtol=1e-12))
     end
 
     function D_z_x(z, x)
@@ -102,7 +98,7 @@ if !isnothing(ext)
                                   sum(mi -> ext.dFdy_three_mass_interpolant[](nu3_y(mi, a)) * nu3_y(mi, a) / a, m))
 
     @testset "Background cosmology tests" begin
-        @test isapprox(ext._dFdy(0.0), 0.0)
+        @test iszero(ext.dFdy_three_mass_interpolant[](0.0))
         # Three masses: see nu3_ρ / nu3_dρda (three FD species at 0.71611 T_cmb + massless N_ur).
         @test isapprox(ext._ΩνE2(1.0, 1e-4, ones(3)), nu3_ρ(1.0, 1e-4, (1.0, 1.0, 1.0)); rtol=1e-14)
         @test isapprox(ext._dΩνE2da(1.0, 1e-4, ones(3)), nu3_dρda(1.0, 1e-4, (1.0, 1.0, 1.0)); rtol=1e-14)
@@ -349,7 +345,7 @@ if !isnothing(ext)
         # Test cosmology with positive curvature to hit S_of_K positive branch
         positive_curve_cosmo = w0waCDMCosmology(ln10Aₛ=3.0, nₛ=0.96, h=0.67, ωb=0.02, ωc=0.11, mν=(0.0, 0.0, 0.0), w0=-1.0, wa=0.0, ωk=0.05)
 
-        @test ext._F(0.5) > 0.0
+        @test ext.F_three_mass_interpolant[](0.5) > 0.0
         @test isapprox(ext._a_z(0.0), 1.0)
         @test isapprox(ext._a_z(1.0), 0.5)
         @test isapprox(ext._ρDE_a(1.0, -1.0, 0.0), 1.0)

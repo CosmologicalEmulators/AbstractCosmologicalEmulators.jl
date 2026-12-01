@@ -2,13 +2,16 @@
 
 ## Quick start
 
-The analytic functions support three independently specified neutrino masses.
-They are separate from the trained neural emulators, whose input is still Σmν
-with the mass splitting fixed by the training data.
+For analytic background and growth calculations, pass the three individual neutrino
+masses in eV as `mν=(m1, m2, m3)`. Omitting `mν` gives three massless neutrinos.
+The [trained emulators](emulators.md) use a different convention: the three-degenerate
+models take the **sum** of the three masses in eV (e.g. `0.12`, not `0.04`, for
+three masses of `0.04` eV each). The one-mass models take no mass input: their
+masses are fixed at `(0.06, 0, 0)` eV.
 
 ```@example background
 using AbstractCosmologicalEmulators
-using OrdinaryDiffEqTsit5, Integrals, FastGaussQuadrature, SciMLSensitivity
+using OrdinaryDiffEqTsit5, FastGaussQuadrature, SciMLSensitivity
 
 bg = Base.get_extension(AbstractCosmologicalEmulators, :BackgroundCosmologyExt)
 cosmo = bg.w0waCDMCosmology(
@@ -60,9 +63,10 @@ E_fractions = bg.E_z(z, from_fractions)
     `S_of_K(Ωk0, r)` remains a low-level curvature-map utility.
 
 Use scalar redshifts for scalar results and vectors for vector results.
-Neutrino momentum integrals are tabulated when the extension initializes;
-runtime expansion, distances, growth and their derivatives use those lookup
-tables, not repeated momentum integration.
+The extension tabulates the neutrino momentum integrals once per Julia process
+using Gauss–Legendre quadrature from FastGaussQuadrature.jl. Expansion, distance,
+growth and derivative evaluations reuse those tables. Distance calculations
+still integrate over redshift separately.
 For Float64 reverse-mode Mooncake queries, a private lookup rule differentiates
 the actual interpolation polynomial while treating these physical tables as
 fixed. Other scalar types and forward mode retain the generic path; generic
@@ -95,7 +99,7 @@ masses in eV as `mν = (m1, m2, m3)` or a three-element vector:
 
 ```@example background
 using AbstractCosmologicalEmulators
-using OrdinaryDiffEqTsit5, Integrals, FastGaussQuadrature, SciMLSensitivity
+using OrdinaryDiffEqTsit5, FastGaussQuadrature, SciMLSensitivity
 
 background = Base.get_extension(AbstractCosmologicalEmulators, :BackgroundCosmologyExt)
 cosmology = background.w0waCDMCosmology(mν=(0.0, 0.0086, 0.0502))

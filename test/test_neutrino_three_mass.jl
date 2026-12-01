@@ -1,6 +1,7 @@
 using Test
 using LinearAlgebra
 using ForwardDiff
+using QuadGK: quadgk
 using DifferentiationInterface
 import ADTypes: AutoForwardDiff, AutoMooncake
 using Mooncake
@@ -11,6 +12,7 @@ using Mooncake
 
 const NU3_FIXTURES = joinpath(@__DIR__, "fixtures", "neutrino_three_mass")
 _nu3_rows(file) = [split(l) for l in eachline(joinpath(NU3_FIXTURES, file)) if !startswith(l, "#")]
+_nu3_F_reference(y) = first(quadgk(q -> q^2 * sqrt(q^2 + y^2) / (1 + exp(q)), 0.0, Inf; rtol=1e-12))
 
 @testset "Three-mass neutrinos" begin
     h = 0.67
@@ -141,7 +143,7 @@ _nu3_rows(file) = [split(l) for l in eachline(joinpath(NU3_FIXTURES, file)) if !
         # density against direct quadrature of F (no interpolation)
         kT = ext._K_B_EV * 0.71611 * 2.7255
         for m in ((0.0, 0.0086, 0.0502), (0.01, 0.02, 0.03), (0.25, 0.25, 0.25)), a in (1e-3, 0.1, 0.5, 1.0)
-            ref = Ωγ0 / a^4 * (15 / π^4 * 0.71611^4 * sum(mi -> ext._F(mi * a / kT), m) +
+            ref = Ωγ0 / a^4 * (15 / π^4 * 0.71611^4 * sum(mi -> _nu3_F_reference(mi * a / kT), m) +
                                ext._N_UR_THREE_MASS * 7 / 8 * (4 / 11)^(4 / 3))
             @test isapprox(ext._ΩνE2(a, Ωγ0, m), ref; rtol=5e-7)
             # analytic a-derivative (dF/dy table) vs AD through the F table
@@ -261,7 +263,7 @@ _nu3_rows(file) = [split(l) for l in eachline(joinpath(NU3_FIXTURES, file)) if !
             nmassive = count(>(0), m)
             # CAMB's own densities under its convention, against direct quadrature of F
             ref_massive = Ωγc / a^4 * 15 / π^4 * (4 / 11)^(4 / 3) * g *
-                          sum(mi -> mi > 0 ? ext._F(mi * a / kT_camb) : 0.0, m)
+                          sum(mi -> mi > 0 ? _nu3_F_reference(mi * a / kT_camb) : 0.0, m)
             # CAMB ρ_ν is a fit for 0.42 < a y < 70 (stated max error 2.4e-5; measured 2.28e-5
             # for camb 2.0.0) and series/asymptotic outside (measured < 1.1e-6).
             in_fit = any(mi -> mi > 0 && 0.1 < mi * a / kT_camb < 75, m)

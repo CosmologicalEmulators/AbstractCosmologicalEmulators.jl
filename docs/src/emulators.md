@@ -8,7 +8,11 @@
 1. Normalize features with the stored `InMinMax` matrix.
 2. Evaluate its trained Lux or SimpleChains backend.
 3. Denormalize with `OutMinMax`.
-4. Apply `Postprocessing(input, output, emulator)`.
+4. Call the emulator's `Postprocessing(input, output, emulator)` hook.
+
+`run_emulator` performs all four steps. Callers do not apply postprocessing
+separately. The official scalar artifacts use an identity hook, so their
+denormalized output is returned unchanged.
 
 Network inputs are feature vectors, or feature-by-sample matrices. A custom
 postprocessor must explicitly support the desired batch shape and AD backend;

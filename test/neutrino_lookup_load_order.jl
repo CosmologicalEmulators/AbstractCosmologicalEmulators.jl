@@ -11,7 +11,7 @@ if order in ("mooncake_only","mooncake_first")
         exit(0)
     end
 end
-using OrdinaryDiffEqTsit5, SciMLSensitivity, Integrals, FastGaussQuadrature
+using OrdinaryDiffEqTsit5, SciMLSensitivity, FastGaussQuadrature
 @test Base.get_extension(ACE,:BackgroundCosmologyExt)!==nothing
 if order=="background_first"
     @test Base.get_extension(ACE,:MooncakeExt)===nothing

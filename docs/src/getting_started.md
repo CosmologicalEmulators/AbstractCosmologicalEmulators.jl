@@ -47,7 +47,7 @@ stored sites or queries. Matrix ordinates use **one function per column**.
 |:--|:--|
 | Native Mooncake rules | `Mooncake` |
 | Reactant kernels | `Reactant` |
-| Analytic cosmology | `FastGaussQuadrature`, `Integrals`, `OrdinaryDiffEqTsit5`, `SciMLSensitivity` |
+| Analytic cosmology | `FastGaussQuadrature`, `OrdinaryDiffEqTsit5`, `SciMLSensitivity` |
 
 Install the optional packages in the environment that will run your calculation.
 For example, `Pkg.add("Reactant")` installs the Reactant extension dependency;

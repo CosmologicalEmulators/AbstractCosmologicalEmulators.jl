@@ -222,14 +222,14 @@ function _load_postprocessing(path::AbstractString, nn_dict::AbstractDict, postp
 end
 
 """
-    AbstractCosmologicalEmulators.load_trained_emulator(path; backend=LuxEmulator,
+    load_trained_emulator(path; backend=LuxEmulator,
         weights_file="weights.npy", inminmax_file="inminmax.npy",
         outminmax_file="outminmax.npy", nn_setup_file="nn_setup.json",
         postprocessing_file="postprocessing.jl", validate=true)
 
 Load an artifact directory into a [`GenericEmulator`](@ref). The files contain
 trained weights, input/output normalization ranges and architecture/metadata.
-Use the qualified name: this loader is not part of the exported namespace.
+This function is exported by `AbstractCosmologicalEmulators`.
 
 An explicitly named built-in postprocessor in `nn_setup.json` takes precedence;
 an unknown identifier raises an error. With no named postprocessor, the loader

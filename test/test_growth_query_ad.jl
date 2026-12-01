@@ -1,7 +1,7 @@
 module GrowthQueryADTests
 using Test, AbstractCosmologicalEmulators, ForwardDiff, Mooncake, Zygote
 using DifferentiationInterface, OrdinaryDiffEqTsit5, SciMLSensitivity
-using Integrals, FastGaussQuadrature, LinearAlgebra
+using FastGaussQuadrature, LinearAlgebra
 import ADTypes: AutoForwardDiff, AutoMooncake, AutoZygote
 import DifferentiationInterface: gradient
 

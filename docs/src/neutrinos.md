@@ -15,7 +15,7 @@ For example, compare expansion at the same physical parameters:
 
 ```@example thermal
 using AbstractCosmologicalEmulators
-using FastGaussQuadrature, Integrals, OrdinaryDiffEqTsit5, SciMLSensitivity
+using FastGaussQuadrature, OrdinaryDiffEqTsit5, SciMLSensitivity
 bg = Base.get_extension(AbstractCosmologicalEmulators, :BackgroundCosmologyExt)
 z = [0.0, 1.0, 10.0]
 temperature = bg.w0waCDMCosmology(

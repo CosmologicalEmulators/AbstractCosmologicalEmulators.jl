@@ -1,7 +1,7 @@
 # Intel-coretemp laptop acceptance harness. Pin externally (e.g. taskset -c 2),
 # use an absolute --project, and pass the output JSON filename as ARGS[1].
 using BenchmarkTools, JSON, LinearAlgebra, ForwardDiff, DifferentiationInterface, Mooncake
-using AbstractCosmologicalEmulators, OrdinaryDiffEqTsit5, SciMLSensitivity, Integrals, FastGaussQuadrature
+using AbstractCosmologicalEmulators, OrdinaryDiffEqTsit5, SciMLSensitivity, FastGaussQuadrature
 import ADTypes: AutoMooncake
 BLAS.set_num_threads(1)
 const bg=Base.get_extension(AbstractCosmologicalEmulators,:BackgroundCosmologyExt)

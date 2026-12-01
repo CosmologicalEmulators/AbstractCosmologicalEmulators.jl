@@ -1,6 +1,6 @@
 module DistanceADCallerTests
 using Test, ForwardDiff, Zygote, DifferentiationInterface
-using AbstractCosmologicalEmulators, FastGaussQuadrature, Integrals
+using AbstractCosmologicalEmulators, FastGaussQuadrature
 using OrdinaryDiffEqTsit5, SciMLSensitivity
 const BG = Base.get_extension(AbstractCosmologicalEmulators, :BackgroundCosmologyExt)
 

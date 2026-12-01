@@ -1,6 +1,6 @@
 module ExtensionBoundaryContractTests
 using Test, ForwardDiff, Reactant
-using FastGaussQuadrature, Integrals, OrdinaryDiffEqTsit5, SciMLSensitivity
+using FastGaussQuadrature, OrdinaryDiffEqTsit5, SciMLSensitivity
 using AbstractCosmologicalEmulators
 const ACE = AbstractCosmologicalEmulators
 evaluate(plan, values) = plan(values)

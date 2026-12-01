@@ -1,6 +1,6 @@
 using Documenter
 using AbstractCosmologicalEmulators
-using FastGaussQuadrature, Integrals, OrdinaryDiffEqTsit5, SciMLSensitivity
+using FastGaussQuadrature, OrdinaryDiffEqTsit5, SciMLSensitivity
 
 const ACE = AbstractCosmologicalEmulators
 const BackgroundCosmologyExt = Base.get_extension(ACE, :BackgroundCosmologyExt)

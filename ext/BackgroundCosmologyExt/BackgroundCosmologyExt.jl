@@ -6,8 +6,7 @@ module BackgroundCosmologyExt
 # This extension is *not* designed to be compiled with `Reactant.@compile`.
 # The reasons are structural and currently unfixable from our side:
 #
-# 1. SciML stack: `OrdinaryDiffEqTsit5.solve(...)` (used by `_growth_solver`)
-#    and `Integrals.solve(prob, QuadGKJL())` (used by `_F`, `_dFdy`) rely on
+# 1. SciML stack: `OrdinaryDiffEqTsit5.solve(...)` (used by `_growth_solver`) relies on
 #    runtime dispatch, FunctionWrappers, and other dynamic features that
 #    Reactant cannot trace into MLIR at present. Reactant does not yet
 #    support compilation of SciML solvers.
@@ -27,7 +26,6 @@ module BackgroundCosmologyExt
 
 using AbstractCosmologicalEmulators
 using OrdinaryDiffEqTsit5
-using Integrals
 using LinearAlgebra
 using FastGaussQuadrature
 using ChainRulesCore
@@ -68,12 +66,9 @@ function __init__()
     min_y = 0.0
     max_y = 10 / (8.617342e-5 * (0.71611 * 2.7255))  # y at mν = 1 eV, a = 10
 
-    # Three-mass tables: max relative error vs direct quadrature ≲ 2e-7 for F (all y)
-    # and ≲ 5e-7 for dF/dy at y ≥ 1 (dF/dy → 0 as y → 0); ~75 ms extra at load.
     y_grid_3ν = vcat(LinRange(min_y, 10.0, 2001), LinRange(10.0, 100.0, 901)[2:end],
                      LinRange(100.0, 1000.0, 451)[2:end], exp.(LinRange(log(1000.0), log(max_y), 401))[2:end])
-    F_three_mass_interpolant[] = AkimaSpline([_F(y) for y in y_grid_3ν], y_grid_3ν)
-    dFdy_three_mass_interpolant[] = AkimaSpline([_dFdy(y) for y in y_grid_3ν], y_grid_3ν)
+    F_three_mass_interpolant[], dFdy_three_mass_interpolant[] = _neutrino_momentum_tables(y_grid_3ν)
 end
 
 end # module BackgroundCosmologyExt

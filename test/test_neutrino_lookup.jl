@@ -1,5 +1,5 @@
 using Test, AbstractCosmologicalEmulators, Mooncake, ForwardDiff, DifferentiationInterface
-using OrdinaryDiffEqTsit5, SciMLSensitivity, Integrals, FastGaussQuadrature
+using OrdinaryDiffEqTsit5, SciMLSensitivity, FastGaussQuadrature
 import ADTypes: AutoMooncake, AutoMooncakeForward, AutoForwardDiff
 
 @testset "Fixed physical neutrino lookup" begin

@@ -1,12 +1,12 @@
 # AbstractCosmologicalEmulators.jl
 
-**AbstractCosmologicalEmulators.jl** is the shared
-Julia runtime layer in the [CosmologicalEmulators](https://github.com/CosmologicalEmulators)
-ecosystem. The package name used in `Pkg` and `using` is **AbstractCosmologicalEmulators**.
-
-AbstractCosmologicalEmulators.jl supplies trained-emulator interfaces, normalization and postprocessing,
-differentiable interpolation, and optional analytic-background calculations.
-It does not train emulators or replace a Boltzmann solver.
+**AbstractCosmologicalEmulators.jl** is the shared backend for the Julia emulators
+in the [CosmologicalEmulators](https://github.com/CosmologicalEmulators) ecosystem.
+It defines a common interface for loading and evaluating trained neural networks,
+with shared routines for normalization and postprocessing. It also provides
+differentiable interpolation and analytic routines for cosmological background
+and growth calculations, so emulator packages can reuse the same numerical
+building blocks.
 
 ## Choose a path
 
@@ -21,16 +21,6 @@ It does not train emulators or replace a Boltzmann solver.
 | Understand Neff, neutrino temperatures and matched CLASS comparisons | [Neutrino thermal prescriptions](neutrinos.md) |
 | Look up callable signatures and keyword contracts | [API reference](api.md) |
 | Run tests, build documentation, or update fixtures | [Development and validation](development.md) |
-
-!!! warning "Two distinct neutrino interfaces"
-    Neural models fix the masses or take a degenerate mass sum. The analytic background takes **three individual
-    physical masses**, and supports explicit Neff prescriptions. These are not
-    interchangeable models or input vectors.
-
-!!! note "Reactant is not a package-wide guarantee"
-    Supported Lux/Generic emulator and spline paths have Reactant extensions.
-    The analytic-background extension is host-only, and SimpleChains is not an
-    XLA backend. See the [compatibility table](reactant.md).
 
 The guides contain executable examples and doctests. CI builds this same site
 with warnings treated as errors, in addition to the separate full package suite.

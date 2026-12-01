@@ -10,7 +10,6 @@ ReferenceFixtures.ensure_fixtures(; manifest=joinpath(@__DIR__, "fixtures.sha256
 # Load extension dependencies for Background cosmology benchmarks
 using OrdinaryDiffEqTsit5
 using SciMLSensitivity
-using Integrals
 import DataInterpolations
 using LinearAlgebra
 using FastGaussQuadrature

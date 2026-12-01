@@ -4,7 +4,7 @@
                       Neff=3.044, neutrino_prescription=:hybrid)
 
 Parameters for analytic expansion, distances and scale-independent growth.
-Load `OrdinaryDiffEqTsit5`, `Integrals`, `FastGaussQuadrature` and
+Load `OrdinaryDiffEqTsit5`, `FastGaussQuadrature` and
 `SciMLSensitivity`, then obtain this API with
 `bg = Base.get_extension(AbstractCosmologicalEmulators, :BackgroundCosmologyExt)`.
 
@@ -75,20 +75,27 @@ function w0waCDMCosmology(ln10Aₛ, nₛ, h, ωb, ωc, ωk, mν, w0, wa)
     return w0waCDMCosmology(; ln10Aₛ, nₛ, h, ωb, ωc, ωk, mν, w0, wa)
 end
 
-function _F(y)
-    f(x, y) = x^2 * √(x^2 + y^2) / (1 + exp(x))
-    domain = (zero(eltype(Inf)), Inf) # (lb, ub)
-    prob = IntegralProblem(f, domain, y; reltol=1e-12)
-    sol = solve(prob, QuadGKJL())[1]
-    return sol
-end
-
-function _dFdy(y)
-    f(x, y) = x^2 / ((1 + exp(x)) * √(x^2 + y^2))
-    domain = (zero(eltype(Inf)), Inf) # (lb, ub)
-    prob = IntegralProblem(f, domain, y; reltol=1e-12)
-    sol = solve(prob, QuadGKJL())[1]
-    return sol * y
+function _neutrino_momentum_tables(grid)
+    # Resolve q ≈ y at the smallest positive knots with a separate [0, 1]
+    # panel. Above q = 64 the exponentially suppressed tail is below Float64
+    # roundoff for both integrals. Reuse the same momentum rule at every knot.
+    x, w = FastGaussQuadrature.gausslegendre(256)
+    q = vcat((1 .+ x) ./ 2, 1 .+ (63 / 2) .* (1 .+ x))
+    weights = vcat(w ./ 2, (63 / 2) .* w)
+    wfd = @. weights * q^2 / (1 + exp(q))
+    F, dFdy = similar(grid), similar(grid)
+    @inbounds for j in eachindex(grid)
+        y = grid[j]
+        f = df = zero(y)
+        for i in eachindex(q, wfd)
+            energy = sqrt(q[i]^2 + y^2)
+            f += wfd[i] * energy
+            df += wfd[i] * (y / energy)
+        end
+        F[j] = f
+        dFdy[j] = df
+    end
+    return AkimaSpline(F, grid), AkimaSpline(dFdy, grid)
 end
 
 # -----------------------------------------------------------------------------
