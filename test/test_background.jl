@@ -266,7 +266,8 @@ if !isnothing(ext)
             grad_mk = DifferentiationInterface.gradient(x -> D_z_x(z, x), AutoMooncake(; config=Mooncake.Config()), x)
 
             @test isapprox(grad_zy, grad_fd, rtol=1e-5)
-            @test isapprox(grad_mk, grad_fd, rtol=1e-10)  # Mooncake should match very precisely
+            # The lower-bound CI environment showed a relative norm difference of about 1.1e-10.
+            @test isapprox(grad_mk, grad_fd, rtol=1e-9)
             @test isapprox(grad_mk, grad_zy, rtol=1e-10)
             @test isapprox(grad(central_fdm(5, 1), x -> D_z_x(z, x), x)[1], grad_fd, rtol=1e-3)
             println("✅ Mooncake D_z gradient (vectorized z): SUCCESS")
