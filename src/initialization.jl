@@ -56,7 +56,6 @@ end
 function _get_weight_bias(i::Int, n_in::Int, n_out::Int, weight_bias, NN_dict::AbstractDict{String,Any})
     weight = reshape(weight_bias[i:i+n_out*n_in-1], n_out, n_in)
     bias = weight_bias[i+n_out*n_in:i+n_out*n_in+n_out-1]
-    i += n_out*n_in+n_out-1+1
     return (weight = weight, bias = bias)
 end
 
@@ -132,7 +131,7 @@ end
 
 function _get_emulator_description_dict(input_dict::AbstractDict{String,Any})
     # Convert JSON.Object types to regular Dict{String, Any} for Mooncake compatibility
-    return _convert_json_to_dict(input_dict["emulator_description"])
+    return _convert_json_to_dict(get(input_dict, "emulator_description", Dict{String, Any}()))
 end
 
 function _init_luxemulator(NN_dict::AbstractDict{String,Any}, weight)
@@ -143,6 +142,15 @@ function _init_luxemulator(NN_dict::AbstractDict{String,Any}, weight)
     Description= nn_descript)
 end
 
+"""
+    init_emulator(NN_dict, weights, backend; validate=true, validate_weights=validate)
+
+Construct a trained `LuxEmulator` or `SimpleChainsEmulator` from an architecture
+dictionary and its flat trained weights. The dictionary describes input/output
+sizes, hidden layers, activations and emulator metadata. This does not apply
+normalization or postprocessing; use `AbstractCosmologicalEmulators.load_trained_emulator`
+for a complete on-disk artifact. Validation is enabled by default.
+"""
 function init_emulator(NN_dict::AbstractDict{String,Any}, weight, ::Type{LuxEmulator}; validate::Bool=true, validate_weights::Bool=validate)
     if validate
         validate_nn_dict_structure(NN_dict)
@@ -213,6 +221,23 @@ function _load_postprocessing(path::AbstractString, nn_dict::AbstractDict, postp
     end
 end
 
+"""
+    load_trained_emulator(path; backend=LuxEmulator,
+        weights_file="weights.npy", inminmax_file="inminmax.npy",
+        outminmax_file="outminmax.npy", nn_setup_file="nn_setup.json",
+        postprocessing_file="postprocessing.jl", validate=true)
+
+Load an artifact directory into a [`GenericEmulator`](@ref). The files contain
+trained weights, input/output normalization ranges and architecture/metadata.
+This function is exported by `AbstractCosmologicalEmulators`.
+
+An explicitly named built-in postprocessor in `nn_setup.json` takes precedence;
+an unknown identifier raises an error. With no named postprocessor, the loader
+evaluates `postprocessing.jl` if present, otherwise uses identity.
+Loading custom postprocessing executes Julia code: load only trusted
+artifacts. Validation is enabled by default; changing it does not make untrusted
+code safe.
+"""
 function load_trained_emulator(path::String;
                                backend=LuxEmulator,
                                weights_file="weights.npy",
@@ -224,6 +249,13 @@ function load_trained_emulator(path::String;
 
     # Load NN architecture and weights
     nn_dict = JSON.parsefile(joinpath(path, nn_setup_file))
+    schema_file = joinpath(path, "schema.json")
+    if isfile(schema_file)
+        schema = JSON.parsefile(schema_file)
+        if haskey(schema, "thermal")
+            get!(nn_dict, "emulator_description", Dict{String,Any}())["neutrino_prescription"] = schema["thermal"]
+        end
+    end
     weights = NPZ.npzread(joinpath(path, weights_file))
     trained_nn = init_emulator(nn_dict, weights, backend; validate=validate)
 

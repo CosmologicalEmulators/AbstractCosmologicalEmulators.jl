@@ -7,12 +7,37 @@ Tests cover:
 """
 
 using Test
+using OffsetArrays: OffsetArray
 using AbstractCosmologicalEmulators
 using ForwardDiff
 using Zygote
 using Mooncake
 using DifferentiationInterface
 import ADTypes: AutoForwardDiff, AutoZygote, AutoMooncake
+
+@testset "Matrix Akima preserves query order and pullback axes" begin
+    ace = AbstractCosmologicalEmulators
+    for T in (Float32, Float64)
+        t = T[0, 0.2, 0.4, 0.7, 1, 1.4]
+        u = hcat(t .^ 2, sin.(t))
+        q = T[0.5, 0.01, 1.39, 0.5, 0.61, 0.32]
+        b, c, d = ace._akima_coefficients(t, ace._akima_slopes(u, t))
+        for (values, offsets) in ((q, (-2,)), (reshape(q, 2, 3), (-2, 4)), (T[], (-2,)))
+            queries = OffsetArray(values, offsets...)
+            y = akima_interpolation(u, t, queries)
+            @test y == akima_interpolation(u, t, vec(values))
+            rule(v) = ace.ChainRulesCore.rrule(ace._akima_eval, u, t, b, c, d, v)
+            primal, back = rule(queries)
+            @test primal == y
+            weights = reshape(T.(1:length(y)), size(y))
+            grads = back(weights)
+            ref = last(rule(vec(values)))(weights)
+            @test grads[2:6] == ref[2:6]
+            @test axes(last(grads)) == axes(queries)
+            @test vec(parent(last(grads))) == last(ref)
+        end
+    end
+end
 
 # Test fixtures (simplified from Effort.jl test fixtures)
 const N_INTERP = 64

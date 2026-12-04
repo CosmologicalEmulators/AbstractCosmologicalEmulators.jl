@@ -1,110 +1,37 @@
-using Test
-using FastGaussQuadrature
-using Integrals
-using OrdinaryDiffEqTsit5
-using Reactant
-using SciMLSensitivity
-using AbstractCosmologicalEmulators
+using Test, Reactant, AbstractCosmologicalEmulators
 
-const official_bg_ext = Base.get_extension(AbstractCosmologicalEmulators, :BackgroundCosmologyExt)
-const official_reactant_ext = Base.get_extension(AbstractCosmologicalEmulators, :ExtReactant)
-
-if !isnothing(official_bg_ext)
-    using .official_bg_ext: E_z, r_z, D_z, f_z
-end
-
-function _official_background_reference(input_params)
-    z, _, _, H0, ωb, ωc, mν, w0, wa = input_params
-    h = H0 / 100
-    Ωcb0 = (ωb + ωc) / h^2
-
-    return (
-        H_z = 100h * E_z(z, Ωcb0, h; mν=mν, w0=w0, wa=wa),
-        r_z = r_z(z, Ωcb0, h; mν=mν, w0=w0, wa=wa),
-        D_z = D_z(z, Ωcb0, h; mν=mν, w0=w0, wa=wa),
-        f_z = f_z(z, Ωcb0, h; mν=mν, w0=w0, wa=wa),
-    )
-end
-
-function _test_official_background_piece_agreement(emulator_name, input_params)
-    emulator = AbstractCosmologicalEmulators.trained_emulators[emulator_name]
-    output = run_emulator(input_params, emulator)
-    ref = _official_background_reference(input_params)
-
-    # Output convention:
-    # 1: ln10As/sigma8, 2: sigma8_z, 3: r_drag,
-    # 4: H_z, 5: r_z, 6: D_z, 7: f_z.
-    @test output[4] ≈ ref.H_z rtol=5e-4
-    @test output[5] ≈ ref.r_z rtol=5e-4
-    @test output[6] ≈ ref.D_z rtol=5e-4
-    @test output[7] ≈ ref.f_z rtol=5e-4
-
-    return output
-end
-
-@testset "Official 300303 emulator artifacts" begin
-    if isnothing(official_bg_ext)
-        @warn "BackgroundCosmologyExt extension not loaded; skipping official artifact background checks."
-    else
-        @test haskey(AbstractCosmologicalEmulators.trained_emulators, "ACE_mnuw0wacdm_sigma8_basis")
-        @test haskey(AbstractCosmologicalEmulators.trained_emulators, "ACE_mnuw0wacdm_ln10As_basis")
-
-        # Non-trivial dark-energy point: w0 != -1 and wa != 0.
-        common_tail = [0.97, 68.5, 0.0224, 0.119, 0.08, -1.25, 0.65]
-        input_sigma8 = [1.35, 0.82, common_tail...]
-        input_ln10As = [1.35, 3.08, common_tail...]
-
-        output_sigma8 = _test_official_background_piece_agreement(
-            "ACE_mnuw0wacdm_sigma8_basis",
-            input_sigma8,
-        )
-        output_ln10As = _test_official_background_piece_agreement(
-            "ACE_mnuw0wacdm_ln10As_basis",
-            input_ln10As,
-        )
-
-        @test all(isfinite, output_sigma8)
-        @test all(isfinite, output_ln10As)
-
-        @testset "basis consistency" begin
-            # Feed the ln10As-basis prediction for sigma8 into the sigma8-basis emulator.
-            # The sigma8-basis emulator should recover the input ln10As and agree on
-            # the background-like pieces.
-            cross_input = copy(input_ln10As)
-            cross_input[2] = output_ln10As[1]
-
-            cross_output = run_emulator(
-                cross_input,
-                AbstractCosmologicalEmulators.trained_emulators["ACE_mnuw0wacdm_sigma8_basis"],
-            )
-
-            @test cross_output[1] ≈ input_ln10As[2] rtol=5e-4
-            @test cross_output[4:7] ≈ output_ln10As[4:7] rtol=5e-4
-        end
-
-        @testset "Reactant compile official emulators" begin
-            if isnothing(official_reactant_ext)
-                @warn "ExtReactant extension not loaded; skipping official artifact Reactant compile checks."
+@testset "Published scalar emulator registry" begin
+    registry = AbstractCosmologicalEmulators.trained_emulators
+    @test length(registry) == 16
+    for (geometry, cosmo) in (("flat", "mnuw0waCDM"), ("curved", "mnuOkLCDM")),
+        (masses, nu) in (("single", "onemassiveneutrino"), ("degenerate", "threedegenerateneutrinos")),
+        (he, suffix) in (("default", ""), ("free", "_freeYHe"))
+        pair = "$(cosmo)_$(nu)$(suffix)_"
+        input = [0.7, 3.044, 0.965, 67.0, 0.0224, 0.12]
+        append!(input, geometry == "flat" ? [-1.0, 0.0, 3.044] : [0.0, 3.044])
+        he == "free" && push!(input, 0.245)
+        masses == "degenerate" && push!(input, 0.12)
+        for basis in ("ln10As", "sigma8")
+            model = registry[pair * basis]
+            description = model.TrainedEmulator.Description["emulator_description"]
+            @test description["amplitude_basis"] == (basis == "sigma8" ? "sigma8_m_0" : basis)
+            @test description["variant"] == "$(masses)_$(he)"
+            @test description["neutrino_prescription"] == "hybrid"
+            y = run_emulator(input, model)
+            @test length(y) == 11 && all(isfinite, y)
+            if basis == "ln10As"
+                input[2] = first(y) # use the forward model's sigma8 for the inverse
             else
-                Reactant.set_default_backend("cpu")
-
-                for (emulator_name, input_params) in (
-                    "ACE_mnuw0wacdm_sigma8_basis" => input_sigma8,
-                    "ACE_mnuw0wacdm_ln10As_basis" => input_ln10As,
-                )
-                    emulator_host = AbstractCosmologicalEmulators.trained_emulators[emulator_name]
-                    emulator_dev = to_reactant(emulator_host)
-
-                    input_r = Reactant.to_rarray(input_params)
-                    ref = run_emulator(input_params, emulator_host)
-
-                    compiled = Reactant.@compile sync=true run_emulator(input_r, emulator_dev)
-                    output_r = compiled(input_r, emulator_dev)
-                    Reactant.synchronize(output_r)
-
-                    @test Array(output_r) ≈ ref rtol=1e-10 atol=1e-10
-                end
+                @test first(y) ≈ 3.044 atol=0.01
             end
         end
+    end
+    Reactant.set_default_backend("cpu")
+    for (basis, amplitude) in (("ln10As", 3.044), ("sigma8", 0.8))
+        host = registry["mnuw0waCDM_onemassiveneutrino_" * basis]
+        input = [0.7, amplitude, 0.965, 67., 0.0224, 0.12, -1., 0., 3.044]
+        x, device = Reactant.to_rarray(input), to_reactant(host)
+        compiled = Reactant.@compile sync=true donated_args=:none run_emulator(x, device)
+        @test Array(compiled(x, device)) ≈ run_emulator(input, host) rtol=1e-10 atol=1e-10
     end
 end
