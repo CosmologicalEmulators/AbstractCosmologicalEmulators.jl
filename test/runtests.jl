@@ -115,6 +115,7 @@ elseif "ci_efficiency" in ARGS
     include("test_growth_query_ad.jl")
     include("test_cubic_b_spline_ad.jl")
     include("test_ext_reactant.jl")
+    include("test_reactant_shared_cubic.jl")
     include("test_reactant_akima_edges.jl")
 else
 @testset "AbstractEmulators test" begin
@@ -138,6 +139,7 @@ else
         "test_lux_mlp_preferences.jl",
         "test_akima_interpolation.jl",
         "test_ext_reactant.jl",
+        "test_reactant_shared_cubic.jl",
         "test_reactant_akima_edges.jl",
         "test_cubic_spline.jl",
         "test_cubic_spline_ad.jl",

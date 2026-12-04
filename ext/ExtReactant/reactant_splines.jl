@@ -69,6 +69,20 @@ function _interval_indices(t::HostOrDeviceVec, tq::HostOrDeviceVec)
     return clamp.(idx, 1, n - 1)
 end
 
+# The grid size is static during tracing, but the knots and queries are not.
+# Search all queries together without forming a length(t) × length(tq) array.
+function _interval_indices(t::TracedVec, tq::HostOrDeviceVec)
+    n = length(t)
+    lo = fill(1, length(tq))
+    for bit in (ndigits(n - 1; base=2) - 1):-1:0
+        candidate = min.(lo .+ (1 << bit), n)
+        lo = ifelse.(t[candidate] .<= tq, candidate, lo)
+    end
+    # Exact internal knots select the interval on their right. Extrapolation
+    # uses the first or last polynomial, as in the native spline.
+    return min.(lo, n - 1)
+end
+
 # -----------------------------------------------------------------------------
 # Akima spline (traced vector + matrix dispatch)
 # -----------------------------------------------------------------------------

@@ -1030,12 +1030,16 @@ Evaluates the one-dimensional Cubic Spline that interpolates the data points ``(
 at new abscissae `t_new`.
 
 # Arguments
-- `u`: Ordinates (function values) ``u_i`` at the data nodes.
-- `t`: Strictly increasing abscissae (knots) ``t_i`` associated with `u`. `length(t)` must equal `length(u)`.
+- `u`: Ordinates at the data nodes. Pass a vector for one series, or a matrix
+  with one series per column when several series share the same knots and queries.
+- `t`: Strictly increasing knots. `length(t)` must equal `size(u, 1)`.
 - `t_new`: The query point(s) where the spline is to be evaluated.
 
 # Returns
-The interpolated value(s) at `t_new`. A scalar input returns a scalar; a vector input returns a vector of the same length.
+For vector ordinates, a scalar query returns a scalar and vector queries return a vector.
+For matrix ordinates and vector queries the result has size `(length(t_new), size(u, 2))`.
+For example, `cubic_spline_interpolation(hcat(p0, p2, p4), k, k_query)` evaluates
+three series together; its columns correspond to `p0`, `p2`, and `p4`.
 
 # Details
 This routine implements the Natural Cubic Spline.
